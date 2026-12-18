@@ -13,7 +13,7 @@
   </header>
 
   <main class="app">
-    
+   
     <section id="modes" class="modes" aria-label="Test duration">
       <button class="btn mode active" data-time="15" type="button">15</button>
       <button class="btn mode" data-time="30" type="button">30</button>
@@ -22,14 +22,18 @@
 
     <div id="timer" class="timer" aria-live="off">15</div>
 
-
+    <div class="passage-wrap unfocused" id="passage-wrap">
+    <div class="focus-overlay" id="focus-overlay">Click here or press any key to focus</div>
     <section id="passage" class="passage" tabindex="0" aria-label="Typing passage">
       <span class="char correct">t</span><span class="char correct">h</span><span class="char correct">e</span><span class="char correct"> </span><span class="char correct">q</span><span class="char wrong">v</span><span class="char correct">i</span><span class="char correct">c</span><span class="char correct">k</span><span class="char correct"> </span><span class="char current">b</span><span class="char">r</span><span class="char">o</span><span class="char">w</span><span class="char">n</span><span class="char"> </span><span class="char">f</span><span class="char">o</span><span class="char">x</span><span class="char"> </span><span class="char">j</span><span class="char">u</span><span class="char">m</span><span class="char">p</span><span class="char">s</span><span class="char"> </span><span class="char">o</span><span class="char">v</span><span class="char">e</span><span class="char">r</span><span class="char"> </span><span class="char">t</span><span class="char">h</span><span class="char">e</span><span class="char"> </span><span class="char">l</span><span class="char">a</span><span class="char">z</span><span class="char">y</span><span class="char"> </span><span class="char">d</span><span class="char">o</span><span class="char">g</span>
     </section>
+    </div>
 
-    <p class="hint"><kbd>Tab</kbd> restart</p>
+    <div class="controls">
+      <button id="restart" class="btn" type="button" aria-label="Restart test">&#8635; Restart</button>
+      <p class="hint"><kbd>Tab</kbd> to restart</p>
+    </div>
 
-    
     <section id="results" class="results" aria-label="Results">
       <div class="stat">
         <span class="stat-value" id="wpm">0</span>
@@ -45,10 +49,11 @@
       </div>
     </section>
 
-
     <section id="history" class="panel" aria-label="History"></section>
     <section id="heatmap" class="panel" aria-label="Keyboard heatmap"></section>
   </main>
+
+  <footer class="footer">FoolType &middot; built with HTML, CSS &amp; JavaScript</footer>
 
   <script src="script.js"></script>
 </body>
