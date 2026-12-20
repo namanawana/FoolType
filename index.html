@@ -13,7 +13,6 @@
   </header>
 
   <main class="app">
-
     <section id="modes" class="modes" aria-label="Test duration">
       <button class="btn mode active" data-time="15" type="button">15</button>
       <button class="btn mode" data-time="30" type="button">30</button>
@@ -21,12 +20,10 @@
     </section>
 
     <div id="timer" class="timer" aria-live="off">15</div>
-
-  
     <div class="passage-wrap unfocused" id="passage-wrap">
     <div class="focus-overlay" id="focus-overlay">Click here or press any key to focus</div>
     <section id="passage" class="passage" tabindex="0" aria-label="Typing passage">
-     
+      
     </section>
     </div>
 
@@ -35,22 +32,21 @@
       <p class="hint"><kbd>Tab</kbd> to restart</p>
     </div>
 
-    <section id="results" class="results" aria-label="Results">
+    <!-- Results: hidden until a test ends -->
+    <section id="results" class="results hidden" aria-label="Results">
       <div class="stat">
-        <span class="stat-value" id="wpm">0</span>
+        <span class="stat-value" id="wpm">–</span>
         <span class="stat-label">wpm</span>
       </div>
       <div class="stat">
-        <span class="stat-value" id="accuracy">0%</span>
+        <span class="stat-value" id="accuracy">–</span>
         <span class="stat-label">accuracy</span>
       </div>
       <div class="stat stat-wide">
         <span class="stat-label">most missed keys</span>
-        <span class="stat-value small" id="missed">e, t, a</span>
+        <span class="stat-value small" id="missed">–</span>
       </div>
     </section>
-
-   
     <section id="history" class="panel" aria-label="History"></section>
     <section id="heatmap" class="panel" aria-label="Keyboard heatmap"></section>
   </main>
