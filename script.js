@@ -6,6 +6,10 @@ const timerEl = document.getElementById("timer");
 const passageWrap = document.getElementById("passage-wrap");
 const passage = document.getElementById("passage");
 const resultsEl = document.getElementById("results");
+const wpmEl = document.getElementById("wpm");
+const accuracyEl = document.getElementById("accuracy");
+const charsEl = document.getElementById("chars");
+const timeEl = document.getElementById("time");
 const themeBtn = document.getElementById("theme-toggle");
 
 // ---------- State ----------
@@ -15,14 +19,17 @@ const passageText =
   "so every careful word you type brings you one step closer to a faster and calmer rhythm";
 
 let charEls = [];       
-let index = 0;          
-let duration = 15;     
-let endTime = 0;       
+let index = 0;       
+let duration = 15;    
+let startTime = 0;    
+let endTime = 0;        
+let totalKeys = 0;      
+let correctKeys = 0;    
 let timerId = null;
 let started = false;
 let finished = false;
 
-
+// ---------- Passage ----------
 function renderPassage() {
   passage.innerHTML = "";
   passage.scrollTop = 0;
@@ -47,10 +54,10 @@ function scrollToCursor() {
 }
 
 // ---------- Timer ----------
-
 function startTest() {
   started = true;
-  endTime = Date.now() + duration * 1000;
+  startTime = Date.now();
+  endTime = startTime + duration * 1000;
   timerId = setInterval(tick, 100);
 }
 
@@ -66,7 +73,24 @@ function endTest() {
   started = false;
   finished = true;
   passageWrap.classList.add("finished");
+  showResults();
   resultsEl.classList.remove("hidden");
+}
+
+function showResults() {
+  const elapsedMs = Math.min(Date.now(), endTime) - startTime;
+  const minutes = elapsedMs / 60000;
+
+  const correctChars = passage.querySelectorAll(".char.correct").length;
+  const wrongChars = passage.querySelectorAll(".char.wrong").length;
+
+  const wpm = minutes > 0 ? Math.round(correctChars / 5 / minutes) : 0;
+  const accuracy = totalKeys > 0 ? Math.round((correctKeys / totalKeys) * 100) : 0;
+
+  wpmEl.textContent = wpm;
+  accuracyEl.textContent = accuracy + "%";
+  charsEl.textContent = correctChars + " / " + wrongChars;
+  timeEl.textContent = Math.round(elapsedMs / 1000) + "s";
 }
 
 function resetTest() {
@@ -74,6 +98,8 @@ function resetTest() {
   timerId = null;
   started = false;
   finished = false;
+  totalKeys = 0;
+  correctKeys = 0;
   timerEl.textContent = duration;
   passageWrap.classList.remove("finished");
   resultsEl.classList.add("hidden");
@@ -99,19 +125,24 @@ function handleKey(e) {
   }
 
   if (e.key.length !== 1) return;   
-  e.preventDefault();               
+  e.preventDefault();       
+
   if (!started) startTest();
 
   const span = charEls[index];
+  const isCorrect = e.key === passageText[index];
+  totalKeys++;
+  if (isCorrect) correctKeys++;
+
   span.classList.remove("current");
-  span.classList.add(e.key === passageText[index] ? "correct" : "wrong");
+  span.classList.add(isCorrect ? "correct" : "wrong");
 
   index++;
   if (index < charEls.length) {
     charEls[index].classList.add("current");
     scrollToCursor();
   } else {
-    endTest();                      
+    endTest();                     
   }
 }
 
@@ -125,7 +156,7 @@ document.addEventListener("keydown", (e) => {
     passage.focus();
     return;
   }
-
+  
   if (document.activeElement === document.body && e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
     passage.focus();
     handleKey(e);
