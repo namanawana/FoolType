@@ -13,15 +13,12 @@ const timeEl = document.getElementById("time");
 const themeBtn = document.getElementById("theme-toggle");
 
 // ---------- State ----------
-const passageText =
-  "the quick brown fox jumps over the lazy dog and keeps running through the green field " +
-  "while the sun sets slowly behind the hills and a cool wind moves across the quiet river " +
-  "so every careful word you type brings you one step closer to a faster and calmer rhythm";
+let passageText = "";
 
 let charEls = [];       
-let index = 0;       
-let duration = 15;    
-let startTime = 0;    
+let index = 0;          
+let duration = 15;      
+let startTime = 0;      
 let endTime = 0;        
 let totalKeys = 0;      
 let correctKeys = 0;    
@@ -30,6 +27,19 @@ let started = false;
 let finished = false;
 
 // ---------- Passage ----------
+function generatePassage() {
+  const wordCount = duration * 3;
+  const picked = [];
+  let previous = "";
+  while (picked.length < wordCount) {
+    const word = WORDS[Math.floor(Math.random() * WORDS.length)];
+    if (word === previous) continue;
+    picked.push(word);
+    previous = word;
+  }
+  return picked.join(" ");
+}
+
 function renderPassage() {
   passage.innerHTML = "";
   passage.scrollTop = 0;
@@ -45,7 +55,6 @@ function renderPassage() {
   }
   charEls[0].classList.add("current");
 }
-
 
 function scrollToCursor() {
   const cursor = charEls[Math.min(index, charEls.length - 1)];
@@ -77,6 +86,7 @@ function endTest() {
   resultsEl.classList.remove("hidden");
 }
 
+
 function showResults() {
   const elapsedMs = Math.min(Date.now(), endTime) - startTime;
   const minutes = elapsedMs / 60000;
@@ -103,6 +113,7 @@ function resetTest() {
   timerEl.textContent = duration;
   passageWrap.classList.remove("finished");
   resultsEl.classList.add("hidden");
+  passageText = generatePassage();
   renderPassage();
 }
 
@@ -125,8 +136,7 @@ function handleKey(e) {
   }
 
   if (e.key.length !== 1) return;   
-  e.preventDefault();       
-
+  e.preventDefault();               
   if (!started) startTest();
 
   const span = charEls[index];
@@ -150,7 +160,7 @@ function handleKey(e) {
 passage.addEventListener("keydown", handleKey);
 
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Tab") {
+  if (e.key === "Tab" || e.key === "Escape") {
     e.preventDefault();
     resetTest();
     passage.focus();
@@ -192,5 +202,4 @@ themeBtn.addEventListener("click", () => {
   localStorage.setItem("theme", next);
 });
 
-// ---------- Start ----------
 resetTest();

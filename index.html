@@ -29,10 +29,10 @@
 
     <div class="controls">
       <button id="restart" class="btn" type="button" aria-label="Restart test">&#8635; Restart</button>
-      <p class="hint"><kbd>Tab</kbd> to restart</p>
+      <p class="hint"><kbd>Tab</kbd> or <kbd>Esc</kbd> to restart</p>
     </div>
 
-    <!-- Results-->
+    <!-- Results: hidden until a test ends -->
     <section id="results" class="results hidden" aria-label="Results">
       <div class="stat">
         <span class="stat-value" id="wpm">–</span>
@@ -61,6 +61,7 @@
 
   <footer class="footer">FoolType &middot; built with HTML, CSS &amp; JavaScript</footer>
 
+  <script src="words.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
