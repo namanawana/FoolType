@@ -2,7 +2,7 @@
 :root {
   --bg: #1b2430;
   --surface: #232f3e;
-  --text: #8a98a8;          /* untyped text */
+  --text: #8a98a8;          
   --text-strong: #e6ebf1;
   --correct: #5fd38d;
   --wrong: #f2677a;
@@ -99,7 +99,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   position: relative;
   font-size: 1.6rem;
   line-height: 2.2rem;
-  max-height: 6.6rem;      /* three lines visible */
+  max-height: 6.6rem;     
   overflow: hidden;
   user-select: none;
   outline: none;
@@ -111,7 +111,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .char.wrong   { color: var(--wrong); }
 .char.wrong:where(.space) { background: var(--wrong); }
 
-/* Cursor */
+/* Cursor*/
 .char.current::before {
   content: "";
   position: absolute;
@@ -174,7 +174,7 @@ kbd {
   .char.current::before { animation: none; }
 }
 
-
+/* ---------- Focus overlay and controls ---------- */
 .passage-wrap { position: relative; }
 
 
@@ -216,3 +216,14 @@ kbd {
 
 /* ---------- Finished state ---------- */
 .passage-wrap.finished .passage { opacity: 0.45; }
+
+/* ---------- Most missed keys ---------- */
+.missed-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 1.1rem;
+  color: var(--text-strong);
+}
+.key-chip { white-space: nowrap; }
+.key-chip kbd { color: var(--wrong); font-family: inherit; }

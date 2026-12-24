@@ -10,6 +10,7 @@ const wpmEl = document.getElementById("wpm");
 const accuracyEl = document.getElementById("accuracy");
 const charsEl = document.getElementById("chars");
 const timeEl = document.getElementById("time");
+const missedEl = document.getElementById("missed");
 const themeBtn = document.getElementById("theme-toggle");
 
 // ---------- State ----------
@@ -18,10 +19,11 @@ let passageText = "";
 let charEls = [];       
 let index = 0;          
 let duration = 15;      
-let startTime = 0;      
+let startTime = 0;     
 let endTime = 0;        
-let totalKeys = 0;      
+let totalKeys = 0;     
 let correctKeys = 0;    
+let missedKeys = {};    
 let timerId = null;
 let started = false;
 let finished = false;
@@ -63,6 +65,7 @@ function scrollToCursor() {
 }
 
 // ---------- Timer ----------
+
 function startTest() {
   started = true;
   startTime = Date.now();
@@ -86,6 +89,25 @@ function endTest() {
   resultsEl.classList.remove("hidden");
 }
 
+function renderMissedKeys() {
+  const worst = Object.entries(missedKeys)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, 5);
+
+  missedEl.innerHTML = "";
+  if (worst.length === 0) {
+    missedEl.textContent = "no mistakes";
+    return;
+  }
+  for (const [key, count] of worst) {
+    const chip = document.createElement("span");
+    chip.className = "key-chip";
+    const label = document.createElement("kbd");
+    label.textContent = key === " " ? "space" : key;
+    chip.append(label, " " + count);
+    missedEl.appendChild(chip);
+  }
+}
 
 function showResults() {
   const elapsedMs = Math.min(Date.now(), endTime) - startTime;
@@ -101,6 +123,7 @@ function showResults() {
   accuracyEl.textContent = accuracy + "%";
   charsEl.textContent = correctChars + " / " + wrongChars;
   timeEl.textContent = Math.round(elapsedMs / 1000) + "s";
+  renderMissedKeys();
 }
 
 function resetTest() {
@@ -110,6 +133,7 @@ function resetTest() {
   finished = false;
   totalKeys = 0;
   correctKeys = 0;
+  missedKeys = {};
   timerEl.textContent = duration;
   passageWrap.classList.remove("finished");
   resultsEl.classList.add("hidden");
@@ -137,12 +161,18 @@ function handleKey(e) {
 
   if (e.key.length !== 1) return;   
   e.preventDefault();               
+
   if (!started) startTest();
 
   const span = charEls[index];
   const isCorrect = e.key === passageText[index];
   totalKeys++;
-  if (isCorrect) correctKeys++;
+  if (isCorrect) {
+    correctKeys++;
+  } else {
+    const expectedKey = passageText[index];
+    missedKeys[expectedKey] = (missedKeys[expectedKey] || 0) + 1;
+  }
 
   span.classList.remove("current");
   span.classList.add(isCorrect ? "correct" : "wrong");
@@ -152,7 +182,7 @@ function handleKey(e) {
     charEls[index].classList.add("current");
     scrollToCursor();
   } else {
-    endTest();                     
+    endTest();                   
   }
 }
 
@@ -166,7 +196,7 @@ document.addEventListener("keydown", (e) => {
     passage.focus();
     return;
   }
-  
+
   if (document.activeElement === document.body && e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
     passage.focus();
     handleKey(e);
@@ -202,4 +232,5 @@ themeBtn.addEventListener("click", () => {
   localStorage.setItem("theme", next);
 });
 
+// ---------- Start ----------
 resetTest();
