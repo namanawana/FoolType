@@ -37,6 +37,7 @@
       <div class="stat">
         <span class="stat-value" id="wpm">–</span>
         <span class="stat-label">wpm</span>
+        <span class="pb hidden" id="pb">new personal best</span>
       </div>
       <div class="stat">
         <span class="stat-value" id="accuracy">–</span>
@@ -55,12 +56,28 @@
         <div class="missed-list" id="missed">–</div>
       </div>
     </section>
+    <section id="progress" class="panel hidden" aria-label="Progress chart">
+      <div class="progress-head">
+        <h2 class="panel-title">progress</h2>
+        <div class="filters">
+          <button class="btn filter active" data-mode="all" type="button">all</button>
+          <button class="btn filter" data-mode="15" type="button">15s</button>
+          <button class="btn filter" data-mode="30" type="button">30s</button>
+          <button class="btn filter" data-mode="60" type="button">60s</button>
+        </div>
+      </div>
+      <div class="chart-box" id="chart-box">
+        <canvas id="chart" role="img" aria-label="Line chart of WPM and accuracy over your past tests"></canvas>
+      </div>
+      <p class="chart-note hidden" id="chart-note">Take at least two tests in this mode to see a chart.</p>
+    </section>
     <section id="history" class="panel" aria-label="History"></section>
     <section id="heatmap" class="panel" aria-label="Keyboard heatmap"></section>
   </main>
 
   <footer class="footer">FoolType &middot; built with HTML, CSS &amp; JavaScript</footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
   <script src="words.js"></script>
   <script src="script.js"></script>
 </body>

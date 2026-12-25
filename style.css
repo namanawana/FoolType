@@ -80,7 +80,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn:active { transform: translateY(1px); }
 
 .modes { display: flex; gap: 8px; }
-.mode.active {
+.mode.active,
+.filter.active {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--bg);
@@ -227,3 +228,39 @@ kbd {
 }
 .key-chip { white-space: nowrap; }
 .key-chip kbd { color: var(--wrong); font-family: inherit; }
+
+/* ---------- History and personal bests ---------- */
+.panel:empty { display: none; }
+
+.panel-title {
+  font-size: 0.85rem;
+  font-weight: 400;
+  margin-bottom: 12px;
+}
+
+.bests { display: flex; flex-wrap: wrap; gap: 32px; margin-bottom: 24px; }
+.best { display: flex; flex-direction: column; }
+.best-value { font-size: 1.8rem; font-weight: 700; color: var(--text-strong); line-height: 1.2; }
+.best-label { font-size: 0.85rem; }
+
+.recent { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+.recent th { font-size: 0.8rem; font-weight: 400; text-align: left; padding-bottom: 6px; }
+.recent td { padding: 8px 0; border-top: 1px solid var(--border); color: var(--text-strong); }
+
+.pb { font-size: 0.8rem; font-weight: 700; color: var(--accent); }
+.clear-btn { font-size: 0.8rem; padding: 4px 10px; }
+
+/* ---------- Progress chart ---------- */
+.progress-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.progress-head .panel-title { margin-bottom: 0; }
+.filters { display: flex; gap: 6px; }
+.filter { font-size: 0.8rem; padding: 3px 10px; }
+.chart-box { position: relative; height: 280px; }
+.chart-note { font-size: 0.9rem; padding: 24px 0; }

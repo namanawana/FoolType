@@ -11,6 +11,13 @@ const accuracyEl = document.getElementById("accuracy");
 const charsEl = document.getElementById("chars");
 const timeEl = document.getElementById("time");
 const missedEl = document.getElementById("missed");
+const pbEl = document.getElementById("pb");
+const historyEl = document.getElementById("history");
+const progressEl = document.getElementById("progress");
+const chartBox = document.getElementById("chart-box");
+const chartNote = document.getElementById("chart-note");
+const chartCanvas = document.getElementById("chart");
+const filterButtons = document.querySelectorAll(".filter");
 const themeBtn = document.getElementById("theme-toggle");
 
 // ---------- State ----------
@@ -27,6 +34,8 @@ let missedKeys = {};
 let timerId = null;
 let started = false;
 let finished = false;
+let chart = null;       
+let chartMode = "all";  
 
 // ---------- Passage ----------
 function generatePassage() {
@@ -109,6 +118,190 @@ function renderMissedKeys() {
   }
 }
 
+// ---------- Saved results ----------
+const STORAGE_KEY = "fooltype:results";
+const MAX_SAVED = 500;
+const MODES = [15, 30, 60];
+
+function loadResults() {
+  try {
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveResult(result) {
+  const results = loadResults();
+  results.push(result);
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(results.slice(-MAX_SAVED)));
+  } catch {
+  }
+}
+
+function bestFor(results, mode) {
+  return results
+    .filter((r) => r.mode === mode)
+    .reduce((best, r) => Math.max(best, r.wpm), 0);
+}
+
+function makeEl(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
+function renderHistory() {
+  const results = loadResults();
+  historyEl.innerHTML = "";
+  if (results.length === 0) return;
+
+  historyEl.appendChild(makeEl("h2", "panel-title", "personal bests"));
+  const bests = makeEl("div", "bests");
+  for (const mode of MODES) {
+    const best = bestFor(results, mode);
+    const item = makeEl("div", "best");
+    item.append(makeEl("span", "best-value", best > 0 ? best : "–"), makeEl("span", "best-label", mode + "s"));
+    bests.appendChild(item);
+  }
+  historyEl.appendChild(bests);
+
+  historyEl.appendChild(makeEl("h2", "panel-title", "recent tests"));
+  const table = makeEl("table", "recent");
+  const head = table.createTHead().insertRow();
+  for (const label of ["date", "mode", "wpm", "accuracy"]) {
+    head.appendChild(makeEl("th", "", label));
+  }
+  const body = table.createTBody();
+  for (const r of results.slice(-5).reverse()) {
+    const row = body.insertRow();
+    const when = new Date(r.date).toLocaleString(undefined, {
+      month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
+    });
+    row.insertCell().textContent = when;
+    row.insertCell().textContent = r.mode + "s";
+    row.insertCell().textContent = r.wpm;
+    row.insertCell().textContent = r.accuracy + "%";
+  }
+  historyEl.appendChild(table);
+
+  const clearBtn = makeEl("button", "btn clear-btn", "clear history");
+  clearBtn.type = "button";
+  clearBtn.addEventListener("click", () => {
+    if (confirm("Delete all saved results?")) {
+      localStorage.removeItem(STORAGE_KEY);
+      renderHistory();
+      renderChart();
+    }
+  });
+  historyEl.appendChild(clearBtn);
+}
+
+// ---------- Progress chart ----------
+function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function renderChart() {
+  if (chart) {
+    chart.destroy();
+    chart = null;
+  }
+
+  const all = loadResults();
+  if (typeof Chart === "undefined" || all.length < 2) {
+    progressEl.classList.add("hidden");
+    return;
+  }
+  progressEl.classList.remove("hidden");
+
+  const shown = all
+    .filter((r) => chartMode === "all" || r.mode === Number(chartMode))
+    .slice(-50);
+
+  const notEnough = shown.length < 2;
+  chartBox.classList.toggle("hidden", notEnough);
+  chartNote.classList.toggle("hidden", !notEnough);
+  if (notEnough) return;
+
+  const labels = shown.map((_, i) => i + 1);
+  const dates = shown.map((r) =>
+    new Date(r.date).toLocaleString(undefined, {
+      month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
+    }) + " (" + r.mode + "s)"
+  );
+  const wpms = shown.map((r) => r.wpm);
+  const accuracies = shown.map((r) => r.accuracy);
+
+  const accent = cssVar("--accent");
+  const good = cssVar("--correct");
+  const text = cssVar("--text");
+  const border = cssVar("--border");
+  const accuracyMin = Math.max(0, Math.floor((Math.min(...accuracies) - 5) / 10) * 10);
+
+  chart = new Chart(chartCanvas, {
+    type: "line",
+    data: {
+      labels,
+      datasets: [
+        {
+          label: "wpm",
+          data: wpms,
+          borderColor: accent,
+          backgroundColor: accent,
+          yAxisID: "y",
+          tension: 0.3,
+          pointRadius: 3,
+        },
+        {
+          label: "accuracy %",
+          data: accuracies,
+          borderColor: good,
+          backgroundColor: good,
+          borderDash: [4, 4],
+          yAxisID: "y1",
+          tension: 0.3,
+          pointRadius: 3,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: { labels: { color: text } },
+        tooltip: { callbacks: { title: (items) => dates[items[0].dataIndex] } },
+      },
+      scales: {
+        x: {
+          title: { display: true, text: "test", color: text },
+          ticks: { color: text, maxTicksLimit: 10 },
+          grid: { color: border },
+        },
+        y: {
+          beginAtZero: true,
+          position: "left",
+          title: { display: true, text: "wpm", color: text },
+          ticks: { color: text },
+          grid: { color: border },
+        },
+        y1: {
+          min: accuracyMin,
+          max: 100,
+          position: "right",
+          title: { display: true, text: "accuracy %", color: text },
+          ticks: { color: text },
+          grid: { drawOnChartArea: false },
+        },
+      },
+    },
+  });
+}
+
 function showResults() {
   const elapsedMs = Math.min(Date.now(), endTime) - startTime;
   const minutes = elapsedMs / 60000;
@@ -124,6 +317,23 @@ function showResults() {
   charsEl.textContent = correctChars + " / " + wrongChars;
   timeEl.textContent = Math.round(elapsedMs / 1000) + "s";
   renderMissedKeys();
+
+  const previousBest = bestFor(loadResults(), duration);
+  pbEl.classList.toggle("hidden", !(previousBest > 0 && wpm > previousBest));
+
+  if (wpm > 0) {
+    saveResult({
+      date: new Date().toISOString(),
+      mode: duration,
+      wpm,
+      accuracy,
+      correctChars,
+      wrongChars,
+      missedKeys,
+    });
+  }
+  renderHistory();
+  renderChart();
 }
 
 function resetTest() {
@@ -222,6 +432,15 @@ modeButtons.forEach((btn) => {
   });
 });
 
+filterButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    filterButtons.forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    chartMode = btn.dataset.mode;
+    renderChart();
+  });
+});
+
 // ---------- Theme ----------
 const savedTheme = localStorage.getItem("theme");
 if (savedTheme) document.documentElement.dataset.theme = savedTheme;
@@ -230,7 +449,10 @@ themeBtn.addEventListener("click", () => {
   const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
   document.documentElement.dataset.theme = next;
   localStorage.setItem("theme", next);
+  renderChart();
 });
 
 // ---------- Start ----------
+renderHistory();
+renderChart();
 resetTest();
